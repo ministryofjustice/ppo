@@ -188,10 +188,10 @@ function roots_theme_activation_action() {
     $roots_theme_activation_options['add_pages_to_primary_navigation'] = false;
 
     $primary_nav = wp_get_nav_menu_object('Primary Navigation');
-    $primary_nav_term_id = (int) $primary_nav->term_id;
-    $menu_items= wp_get_nav_menu_items($primary_nav_term_id);
+    $primary_nav_term_id = $primary_nav ? (int) $primary_nav->term_id : 0;
+    $menu_items = $primary_nav_term_id ? wp_get_nav_menu_items($primary_nav_term_id) : array();
 
-    if (!$menu_items || empty($menu_items)) {
+    if ($primary_nav_term_id && (!$menu_items || empty($menu_items))) {
       $pages = get_pages();
       foreach($pages as $page) {
         $item = array(
