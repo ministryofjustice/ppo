@@ -477,12 +477,27 @@ function store_current_menu_id( $sorted_menu_items ) {
 
 add_filter( 'wp_nav_menu_objects', 'store_current_menu_id', 10, 2 );
 
+/**
+ * Menu assigned to the primary_navigation location, or null if no menu is
+ * assigned (or the assigned menu no longer exists).
+ */
+function ppo_get_primary_menu() {
+	$locations = get_nav_menu_locations();
+	if ( empty( $locations['primary_navigation'] ) ) {
+		return null;
+	}
+	$menu = wp_get_nav_menu_object( $locations['primary_navigation'] );
+	return $menu ? $menu : null;
+}
+
 // PPO breadcrumbs
 function ppo_breadcrumbs() {
 	if ( isset( $GLOBALS['current_menu_id'] ) ) {
 		// Get main menu object
-		$locations = get_nav_menu_locations();
-		$menu = wp_get_nav_menu_object( $locations['primary_navigation'] );
+		$menu = ppo_get_primary_menu();
+		if ( ! $menu ) {
+			return;
+		}
 
 		// Seperator between levels
 		$seperator = ">";
@@ -493,13 +508,16 @@ function ppo_breadcrumbs() {
 
 		// Get remaining levels
 		$level4_item = wp_get_nav_menu_items( $menu->term_id, array( 'p' => $GLOBALS['current_menu_id'] ) );
+		if ( empty( $level4_item ) ) {
+			return;
+		}
 		$level4_label = $level4_item[0]->title;
 
 		$level3_item = wp_get_nav_menu_items( $menu->term_id, array( 'p' => $level4_item[0]->menu_item_parent ) );
-		$level3_label = $level3_item[0]->title;
+		$level3_label = ! empty( $level3_item ) ? $level3_item[0]->title : "Home";
 
-		$level2_item = wp_get_nav_menu_items( $menu->term_id, array( 'p' => $level3_item[0]->menu_item_parent ) );
-		$level2_label = $level2_item[0]->title;
+		$level2_item = ! empty( $level3_item ) ? wp_get_nav_menu_items( $menu->term_id, array( 'p' => $level3_item[0]->menu_item_parent ) ) : array();
+		$level2_label = ! empty( $level2_item ) ? $level2_item[0]->title : "Home";
 
 		// Output breadcrumb
 		$output = "<div id='breadcrumbs'>";

@@ -9,11 +9,15 @@
 
 	$page_parents = get_post_ancestors( get_the_ID() );
 
-	$locations = get_nav_menu_locations();
-	$menu = wp_get_nav_menu_object( $locations['primary_navigation'] );
-	$cur_menu_item = wp_get_nav_menu_items( $menu->term_id, array( 'p' => $GLOBALS['current_menu_id'] ) );
-	$menu_items = wp_get_nav_menu_items( $menu->term_id, array( 'order' => 'DESC' ) );
-	if ( !empty( $menu_items ) && !is_page(array('contact-us','cookies','terms-conditions') )) {
+	// Section sub-menu needs the primary menu and the current page's item in it
+	$menu = ppo_get_primary_menu();
+	$cur_menu_item = array();
+	$menu_items = array();
+	if ( $menu && isset( $GLOBALS['current_menu_id'] ) ) {
+		$cur_menu_item = wp_get_nav_menu_items( $menu->term_id, array( 'p' => $GLOBALS['current_menu_id'] ) );
+		$menu_items = wp_get_nav_menu_items( $menu->term_id, array( 'order' => 'DESC' ) );
+	}
+	if ( !empty( $cur_menu_item ) && !empty( $menu_items ) && !is_page(array('contact-us','cookies','terms-conditions') )) {
 		echo "<div class='child-pages'>";
 		echo '<ul class="section-submenu">';
 		foreach ( $menu_items as $menu_item ) {

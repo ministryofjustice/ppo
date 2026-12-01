@@ -4,33 +4,6 @@
  * and open the template in the editor.
  */
 
-function update_tiles(queryParams, clearData) {
-    $.ajax({
-        type: 'GET',
-        url: PPOAjax.ajaxurl,
-        async: true,
-        cache: false,
-        data: {
-            action: 'update_tiles',
-            queryParams: queryParams
-        },
-        success: function(results) {
-            if (clearData === true) {
-                jQuery(".live-results").html(results);
-                curPage=1;
-            } else {
-                jQuery(".live-results").append(results);
-            }
-            $contentLoadTriggered = false;
-            $("#loading-spinner").hide();
-        },
-        error: function(error) {
-            console.log(error);
-            $("#loading-spinner").hide();
-        }
-    });
-}
-
 function update_spreadsheet(queryParams, paged) {
     $.ajax({
         type: 'POST',
@@ -52,10 +25,3 @@ function update_spreadsheet(queryParams, paged) {
         }
     });
 }
-
-jQuery(document).ready(function($) {
-    if ($('.live-results').length > 0) {
-        $("#loading-spinner").show();
-        update_tiles(PPOAjax.queryParams);
-    }
-});
