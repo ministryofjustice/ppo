@@ -202,29 +202,21 @@ $state = ppo_doc_archive_state($doc_type);
             of <?php echo number_format($wp_query->found_posts); ?>
         </p>
 
-        <?php $start_time = microtime(true); ?>
         <div class="tiles">
             <?php while (have_posts()): the_post(); ?>
-                <?php 
+                <?php
                 // Use transient to cache content tile output for performance improvement
                 $content = get_transient( 'content_tile_' . get_the_ID() );
                 if ( false === $content ) {
-                    // The ob_start() function starts output buffering, capturing all output into a buffer 
-                    // instead of sending it to the browser immediately.
-                    ob_start();
-                    //get_template_part('templates/content-tile', $doc_type); 
-                    $content = ob_get_clean();
+                    $content = ppo_get_template_part_as_string('templates/content-tile', $doc_type);
                     set_transient('content_tile_' . get_the_ID(), $content, MONTH_IN_SECONDS);
-                    }
-                    echo $content;
+                }
+                echo $content;
                 ?>
             <?php endwhile; ?>
         </div>
 
         <?php echo ppo_doc_archive_pagination(); ?> 
-        <?php $end_time = microtime(true); ?>
-        <?php $execution_time = $end_time - $start_time; ?>
-        <p class="execution-time">Page generated in <?php echo number_format($execution_time, 4); ?> seconds</p>
     <?php else: ?>
         <div class="tiles">
             <br><h2>No results found</h2>
