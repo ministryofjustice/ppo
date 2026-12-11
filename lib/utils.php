@@ -26,3 +26,12 @@ function enqueue_versioned_script($handle, $src = '', $deps = array(), $in_foote
 	$asset_modified_time = filemtime($asset_path);
 	wp_enqueue_script($handle, $asset_url, $deps, $asset_modified_time, $in_footer);
 }
+
+/**
+ * Helper function to get html from a template_part
+ */
+function ppo_get_template_part_as_string(string $template, ?string $variant): string {
+    ob_start();
+    get_template_part($template, $variant);
+    return ob_get_clean();
+}

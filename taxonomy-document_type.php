@@ -204,11 +204,19 @@ $state = ppo_doc_archive_state($doc_type);
 
         <div class="tiles">
             <?php while (have_posts()): the_post(); ?>
-                <?php get_template_part('templates/content-tile', $doc_type); ?>
+                <?php
+                // Use transient to cache content tile output for performance improvement
+                $content = get_transient( 'content_tile_' . get_the_ID() );
+                if ( false === $content ) {
+                    $content = ppo_get_template_part_as_string('templates/content-tile', $doc_type);
+                    set_transient('content_tile_' . get_the_ID(), $content, MONTH_IN_SECONDS);
+                }
+                echo $content;
+                ?>
             <?php endwhile; ?>
         </div>
 
-        <?php echo ppo_doc_archive_pagination(); ?>
+        <?php echo ppo_doc_archive_pagination(); ?> 
     <?php else: ?>
         <div class="tiles">
             <br><h2>No results found</h2>
